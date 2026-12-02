@@ -257,65 +257,99 @@ body{font-family:"Montserrat",Arial,sans-serif}
   <div class="signature">Trần Đức Duy</div>
  </section>
  <footer class="footer">10C2 · 11C2 — Trường THCS và THPT Phú Tân</footer>
+ <!-- Thay đường dẫn src khi muốn đổi bài nhạc. -->
+<audio id="background-music" loop preload="none">
+  <source src="audio/nhac-tet.m4a" type="audio/mp4">
+</audio>
 </main>
 <script>
 const cover = document.querySelector('#cover');
 const main = document.querySelector('#main');
 const music = document.querySelector('#music');
-const Engine = window.AudioContext || window.webkitAudioContext;
-let audio;
-let interval;
+// const Engine = window.AudioContext || window.webkitAudioContext;
+// let audio;
+// let interval;
+// let busy = false;
+// cover.hidden = false;
+// main.hidden = true;
+// // Nhạc hộp nhạc tự tạo, không tải tệp ngoài. Có thể thay bằng bản nhạc được chọn sau.
+// const notes = [72,76,79,76,74,77,81,0,79,76,74,72,69,72,74,0];
+// function phrase() {
+//  const start = audio.currentTime + 0.05;
+//  notes.forEach((note, index) => {
+//   if (!note) return;
+//   const oscillator = audio.createOscillator();
+//   const gain = audio.createGain();
+//   const time = start + index * 0.48;
+//   oscillator.frequency.value = 440 * Math.pow(2,(note-69)/12);
+//   gain.gain.setValueAtTime(0.0001,time);
+//   gain.gain.exponentialRampToValueAtTime(0.065,time+0.02);
+//   gain.gain.exponentialRampToValueAtTime(0.0001,time+1.1);
+//   oscillator.connect(gain);
+//   gain.connect(audio.destination);
+//   oscillator.start(time);
+//   oscillator.stop(time+1.15);
+//   oscillator.onended = () => {oscillator.disconnect();gain.disconnect();};
+//  });
+// }
+// async function toggleMusic() {
+//  if (busy) return;
+//  busy = true;
+//  try {
+//   if (audio) {
+//    clearInterval(interval);
+//    await audio.close();
+//    audio = null;
+//    music.textContent = 'Bật nhạc';
+//    music.setAttribute('aria-pressed','false');
+//   } else {
+//    audio = new Engine();
+//    await audio.resume();
+//    phrase();
+//    interval = setInterval(phrase,8500);
+//    music.textContent = 'Tắt nhạc';
+//    music.setAttribute('aria-pressed','true');
+//   }
+//  } catch {
+//   clearInterval(interval);
+//   if (audio) await audio.close().catch(() => {});
+//   audio = null;
+//   music.textContent = 'Thử bật nhạc';
+//   music.setAttribute('aria-pressed','false');
+//  } finally {busy = false;}
+// }
+
+const audio = document.querySelector('#background-music');
+audio.volume = 0.35;
+
 let busy = false;
+
 cover.hidden = false;
 main.hidden = true;
-// Nhạc hộp nhạc tự tạo, không tải tệp ngoài. Có thể thay bằng bản nhạc được chọn sau.
-const notes = [72,76,79,76,74,77,81,0,79,76,74,72,69,72,74,0];
-function phrase() {
- const start = audio.currentTime + 0.05;
- notes.forEach((note, index) => {
-  if (!note) return;
-  const oscillator = audio.createOscillator();
-  const gain = audio.createGain();
-  const time = start + index * 0.48;
-  oscillator.frequency.value = 440 * Math.pow(2,(note-69)/12);
-  gain.gain.setValueAtTime(0.0001,time);
-  gain.gain.exponentialRampToValueAtTime(0.065,time+0.02);
-  gain.gain.exponentialRampToValueAtTime(0.0001,time+1.1);
-  oscillator.connect(gain);
-  gain.connect(audio.destination);
-  oscillator.start(time);
-  oscillator.stop(time+1.15);
-  oscillator.onended = () => {oscillator.disconnect();gain.disconnect();};
- });
-}
+
 async function toggleMusic() {
- if (busy) return;
- busy = true;
- try {
-  if (audio) {
-   clearInterval(interval);
-   await audio.close();
-   audio = null;
-   music.textContent = 'Bật nhạc';
-   music.setAttribute('aria-pressed','false');
-  } else {
-   audio = new Engine();
-   await audio.resume();
-   phrase();
-   interval = setInterval(phrase,8500);
-   music.textContent = 'Tắt nhạc';
-   music.setAttribute('aria-pressed','true');
+  if (busy) return;
+  busy = true;
+
+  try {
+    if (audio.paused) {
+      await audio.play();
+    } else {
+      audio.pause();
+    }
+
+    music.textContent = audio.paused ? 'Bật nhạc' : 'Tắt nhạc';
+    music.setAttribute('aria-pressed', String(!audio.paused));
+  } catch {
+    music.textContent = 'Thử bật nhạc';
+    music.setAttribute('aria-pressed', 'false');
+  } finally {
+    busy = false;
   }
- } catch {
-  clearInterval(interval);
-  if (audio) await audio.close().catch(() => {});
-  audio = null;
-  music.textContent = 'Thử bật nhạc';
-  music.setAttribute('aria-pressed','false');
- } finally {busy = false;}
 }
 document.querySelector('#open').addEventListener('click', () => {
- if (Engine) {music.hidden = false;toggleMusic();}
+music.hidden = false;
+toggleMusic();
  document.querySelector('#open').disabled = true;
  cover.classList.add('is-opening');
  const delay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 580;
@@ -390,7 +424,11 @@ function celebrate() {
 }
 document.querySelector('#open').addEventListener('click',requestFoldFrame);
 document.addEventListener('visibilitychange', () => {
- if (document.hidden && audio && !busy) toggleMusic();
+  if (document.hidden) {
+    audio.pause();
+    music.textContent = 'Bật nhạc';
+    music.setAttribute('aria-pressed', 'false');
+  }
 });
 </script>
 </body>
