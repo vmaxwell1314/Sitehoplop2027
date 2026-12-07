@@ -960,6 +960,123 @@
 
     .paper.is-open .paper-flap { pointer-events: none; }
 
+    /* ================= POPUP LỜI CHÚC KHI BÁO BẬN ================= */
+    .wish-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(42, 2, 4, 0.68);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      animation: backdropFadeIn 0.25s ease-out both;
+    }
+
+    @keyframes backdropFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .wish-modal {
+      position: relative;
+      width: min(100%, 370px);
+      padding: 28px 24px 24px;
+      border-radius: 10px;
+      background: #fdf6e7;
+      border: 2px solid var(--gold);
+      box-shadow:
+        0 22px 50px rgba(34, 2, 4, 0.55),
+        inset 0 0 0 5px #fbf3e2,
+        inset 0 0 0 6px rgba(197, 155, 67, 0.65);
+      text-align: center;
+      animation: modalPopIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes modalPopIn {
+      from { opacity: 0; transform: scale(0.92) translateY(10px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    .wish-modal-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid rgba(150, 34, 32, 0.25);
+      background: rgba(150, 34, 32, 0.06);
+      color: #962220;
+      font-size: 16px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.18s ease;
+    }
+    .wish-modal-close:hover {
+      background: rgba(150, 34, 32, 0.14);
+    }
+
+    .wish-modal-kicker {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--gold-dark);
+      margin-bottom: 6px;
+    }
+
+    .wish-modal-title {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 24px;
+      font-weight: 600;
+      color: #962220;
+      margin: 0 0 12px;
+      line-height: 1.25;
+    }
+
+    .wish-modal-body {
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: #3b2922;
+      margin: 0 0 12px;
+    }
+
+    .wish-modal-hint {
+      font-size: 12px;
+      line-height: 1.55;
+      color: #7a5c4d;
+      background: rgba(217, 161, 59, 0.12);
+      border-radius: 6px;
+      padding: 8px 12px;
+      margin: 0 0 18px;
+    }
+
+    .wish-modal-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 24px;
+      border-radius: 999px;
+      border: 1px solid #962220;
+      background: #962220;
+      color: #fdf6e7;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(150, 34, 32, 0.24);
+      transition: background 0.18s ease, transform 0.15s ease;
+    }
+    .wish-modal-btn:hover {
+      background: #7c0d12;
+    }
+    .wish-modal-btn:active {
+      transform: scale(0.97);
+    }
+
     /* ================= ALBUM LƯU BÚT ================= */
     .section { padding: 48px 26px; }
 
@@ -1148,7 +1265,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .envelope, .cover.is-opening, .petal, .tet-sway, .tet-sway-slow, .tet-sway-right, .swipe-hand-arrow, .wax-coin, .rsvp-feedback { animation: none !important; }
+      .envelope, .cover.is-opening, .petal, .tet-sway, .tet-sway-slow, .tet-sway-right, .swipe-hand-arrow, .wax-coin, .rsvp-feedback, .wish-modal-backdrop, .wish-modal { animation: none !important; }
       .reveal-on-scroll { opacity: 1; transform: none; transition: none; }
       .lead-photo, .album figure { rotate: 0deg; }
     }
@@ -1380,10 +1497,6 @@
                     Tham gia nhóm họp lớp ↗
                   </a>
                 </div>
-
-                <div class="rsvp-feedback" id="rsvp-no-panel" hidden>
-                  <p class="rsvp-note" style="margin-bottom:0">Tiếc quá, hẹn bạn dịp gần nhất lớp mình ngồi lại nhé!</p>
-                </div>
               </div>
 
               <div class="invite-signoff">
@@ -1485,6 +1598,22 @@
     </audio>
   </main>
 
+  <!-- ==================== POPUP LỜI CHÚC TẾT KHI BÁO BẬN ==================== -->
+  <div class="wish-modal-backdrop" id="wish-modal" role="dialog" aria-modal="true" aria-labelledby="wish-modal-title" hidden>
+    <div class="wish-modal">
+      <button type="button" class="wish-modal-close" id="wish-modal-close-x" aria-label="Đóng lời chúc">&times;</button>
+      <div class="wish-modal-kicker">Gửi lời chúc đầu xuân</div>
+      <h3 class="wish-modal-title" id="wish-modal-title">Chúc mừng năm mới!</h3>
+      <p class="wish-modal-body">
+        Tiếc quá vì sáng 29 Tết chưa gặp được nhau. Chúc bạn và gia đình một năm mới Bính Ngọ bình an, nhiều sức khỏe và mọi điều hanh thông nhé!
+      </p>
+      <p class="wish-modal-hint">
+        Nếu sát ngày sắp xếp được lịch, bạn cứ bấm <strong>“Mình có đi”</strong> trên thiệp để vào nhóm lớp nha.
+      </p>
+      <button type="button" class="wish-modal-btn" id="wish-modal-close-btn">Cảm ơn lớp nhé</button>
+    </div>
+  </div>
+
   <script>
     const cover = document.querySelector('#cover');
     const main = document.querySelector('#main');
@@ -1547,25 +1676,46 @@
       }
     });
 
-    /* Xác nhận tham dự & mở link nhóm */
+    /* Xác nhận tham dự & popup lời chúc khi bận */
     const btnAttendYes = document.querySelector('#btn-attend-yes');
     const btnAttendNo = document.querySelector('#btn-attend-no');
     const rsvpYesPanel = document.querySelector('#rsvp-yes-panel');
-    const rsvpNoPanel = document.querySelector('#rsvp-no-panel');
+    const wishModal = document.querySelector('#wish-modal');
+    const wishModalCloseX = document.querySelector('#wish-modal-close-x');
+    const wishModalCloseBtn = document.querySelector('#wish-modal-close-btn');
+
+    function openWishModal() {
+      wishModal.hidden = false;
+      wishModalCloseBtn.focus({ preventScroll: true });
+    }
+
+    function closeWishModal() {
+      wishModal.hidden = true;
+      btnAttendNo.focus({ preventScroll: true });
+    }
 
     btnAttendYes.addEventListener('click', () => {
       btnAttendYes.classList.add('is-selected');
       btnAttendNo.classList.remove('is-selected');
       rsvpYesPanel.hidden = false;
-      rsvpNoPanel.hidden = true;
+      wishModal.hidden = true;
       celebrateBlossoms();
     });
 
     btnAttendNo.addEventListener('click', () => {
       btnAttendNo.classList.add('is-selected');
       btnAttendYes.classList.remove('is-selected');
-      rsvpNoPanel.hidden = false;
       rsvpYesPanel.hidden = true;
+      openWishModal();
+    });
+
+    wishModalCloseX.addEventListener('click', closeWishModal);
+    wishModalCloseBtn.addEventListener('click', closeWishModal);
+    wishModal.addEventListener('click', (e) => {
+      if (e.target === wishModal) closeWishModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !wishModal.hidden) closeWishModal();
     });
 
     /* Vuốt ngang / kéo / chạm để lật mở thiệp 3D */
