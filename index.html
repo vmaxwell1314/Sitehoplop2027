@@ -43,7 +43,7 @@
     }
 
     button { font: inherit; cursor: pointer; }
-    button:focus-visible { outline: 3px solid var(--gold-light); outline-offset: 4px; }
+    button:focus-visible, a:focus-visible { outline: 3px solid var(--gold-light); outline-offset: 4px; }
 
     .serif, h1, h2, .cover h1, .intro h1, .paper-flap h2 {
       font-family: "Playfair Display", Georgia, serif;
@@ -52,7 +52,6 @@
       line-height: 1.24;
     }
 
-    /* Chuyển động đung đưa nhẹ cho họa tiết Tết */
     .tet-sway {
       transform-origin: top center;
       animation: tetSway 5.5s ease-in-out infinite alternate;
@@ -498,7 +497,7 @@
     .paper-inside {
       position: relative;
       padding: 36px 26px 34px;
-      min-height: 615px;
+      min-height: 640px;
       border-radius: 6px;
       overflow: hidden;
       background: #fbf4e4;
@@ -663,7 +662,7 @@
 
     .invite-venue-block {
       width: min(100%, 300px);
-      margin: 0 auto 22px;
+      margin: 0 auto 20px;
     }
 
     .invite-venue-label {
@@ -682,6 +681,113 @@
       color: #962220;
       padding-bottom: 4px;
     }
+
+    /* ================= XÁC NHẬN THAM DỰ (RSVP & JOIN NHÓM) ================= */
+    .rsvp-box {
+      width: min(100%, 340px);
+      margin: 4px auto 22px;
+      padding: 15px 14px;
+      background: rgba(150, 34, 32, 0.045);
+      border: 1px dashed rgba(150, 34, 32, 0.35);
+      border-radius: 6px;
+    }
+
+    .rsvp-prompt {
+      font-size: 13px;
+      font-weight: 600;
+      color: #36251f;
+      margin: 0 0 11px;
+    }
+
+    .rsvp-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .rsvp-btn {
+      flex: 1 1 130px;
+      min-height: 38px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: transform 0.16s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .rsvp-btn:active { transform: scale(0.97); }
+
+    .rsvp-btn-yes {
+      background: #962220;
+      color: #fdf6e7;
+      border: 1px solid #962220;
+      box-shadow: 0 4px 12px rgba(150, 34, 32, 0.22);
+    }
+    .rsvp-btn-yes:hover {
+      background: #7c0d12;
+      border-color: #7c0d12;
+    }
+
+    .rsvp-btn-no {
+      background: #fdf9f0;
+      color: #5c4439;
+      border: 1px solid #c5a15e;
+    }
+    .rsvp-btn-no:hover {
+      background: #f5ebd6;
+    }
+
+    .rsvp-btn.is-selected.rsvp-btn-yes {
+      background: #7c0d12;
+      box-shadow: 0 0 0 2px #fdf6e7, 0 0 0 4px #c59b43;
+    }
+
+    .rsvp-btn.is-selected.rsvp-btn-no {
+      background: #efe2c8;
+      color: #36251f;
+      border-color: #962220;
+    }
+
+    .rsvp-feedback {
+      margin-top: 12px;
+      padding-top: 11px;
+      border-top: 1px solid rgba(197, 161, 94, 0.45);
+      animation: rsvpReveal 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes rsvpReveal {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    .rsvp-note {
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #4a372f;
+      margin: 0 0 10px;
+    }
+
+    .rsvp-group-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 18px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #fbe3a6 0%, #e0a943 55%, #c98c24 100%);
+      color: #5c080c;
+      border: 1px solid #b57c1c;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: 0 4px 12px rgba(124, 13, 18, 0.18);
+      transition: transform 0.16s ease, box-shadow 0.2s ease;
+    }
+    .rsvp-group-link:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(124, 13, 18, 0.26);
+    }
+    .rsvp-group-link:active { transform: scale(0.97); }
 
     .invite-signoff {
       font-size: 13px;
@@ -948,7 +1054,7 @@
       .album .pair figure:last-child { margin-top: 6px; }
     }
 
-    /* ================= CLOSING (GIỮ NGUYÊN BẢN GỐC) ================= */
+    /* ================= CLOSING ================= */
     .closing {
       background: #912f2a;
       color: #faf4e8;
@@ -1042,7 +1148,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .envelope, .cover.is-opening, .petal, .tet-sway, .tet-sway-slow, .tet-sway-right, .swipe-hand-arrow, .wax-coin { animation: none !important; }
+      .envelope, .cover.is-opening, .petal, .tet-sway, .tet-sway-slow, .tet-sway-right, .swipe-hand-arrow, .wax-coin, .rsvp-feedback { animation: none !important; }
       .reveal-on-scroll { opacity: 1; transform: none; transition: none; }
       .lead-photo, .album figure { rotate: 0deg; }
     }
@@ -1063,7 +1169,7 @@
       </g>
       <g transform="translate(96,52) scale(0.85)">
         <circle cx="0" cy="-11" r="8" fill="#ffc4d0" /><circle cx="10.5" cy="-3.4" r="8" fill="#ffb7c5" />
-        <circle cx="6.5" cy="9" r="8" fill="#ffc4d0" /><circle cx="-6.5" cy="9" r="8" fill="#ffc4d0" />
+        <circle cx="6.5" cy="9" r="8" fill="#ffc4d0" /><circle cx="-6.5" cy="9" r="8" fill="#ffb7c5" />
         <circle cx="-10.5" cy="-3.4" r="8" fill="#ffc4d0" /><circle cx="0" cy="0" r="4.5" fill="#d91e36" />
         <circle cx="0" cy="0" r="2" fill="#ffd166" />
       </g>
@@ -1075,7 +1181,7 @@
       </g>
       <g transform="translate(125,158) scale(0.75)">
         <circle cx="0" cy="-11" r="8" fill="#ffc4d0" /><circle cx="10.5" cy="-3.4" r="8" fill="#ffb7c5" />
-        <circle cx="6.5" cy="9" r="8" fill="#ffc4d0" /><circle cx="-6.5" cy="9" r="8" fill="#ffc4d0" />
+        <circle cx="6.5" cy="9" r="8" fill="#ffc4d0" /><circle cx="-6.5" cy="9" r="8" fill="#ffb7c5" />
         <circle cx="-10.5" cy="-3.4" r="8" fill="#ffc4d0" /><circle cx="0" cy="0" r="4" fill="#d91e36" />
       </g>
       <circle cx="198" cy="140" r="5" fill="#ff9eb5" />
@@ -1124,7 +1230,7 @@
       </g>
       <g transform="translate(110,52) scale(0.8)">
         <circle cx="0" cy="-11" r="8.5" fill="#ffd13b" /><circle cx="10.5" cy="-3.4" r="8.5" fill="#ffdf6b" />
-        <circle cx="6.5" cy="9" r="8.5" fill="#ffd13b" /><circle cx="-6.5" cy="9" r="8.5" fill="#ffd13b" />
+        <circle cx="6.5" cy="9" r="8.5" fill="#ffd13b" /><circle cx="-6.5" cy="9" r="8.5" fill="#ffdf6b" />
         <circle cx="-10.5" cy="-3.4" r="8.5" fill="#ffd13b" /><circle cx="0" cy="0" r="4" fill="#c94a0c" />
       </g>
       <circle cx="78" cy="184" r="5" fill="#ffcf33" />
@@ -1259,6 +1365,27 @@
                 <span class="invite-venue-dots"></span>
               </div>
 
+              <!-- Xác nhận tham dự & Link vào nhóm lớp -->
+              <div class="rsvp-box" id="rsvp-box">
+                <p class="rsvp-prompt">Bạn có tham gia được cùng lớp không?</p>
+                <div class="rsvp-actions" role="group" aria-label="Xác nhận tham dự họp lớp">
+                  <button type="button" class="rsvp-btn rsvp-btn-yes" id="btn-attend-yes">Mình có đi</button>
+                  <button type="button" class="rsvp-btn rsvp-btn-no" id="btn-attend-no">Tiếc quá, mình bận</button>
+                </div>
+
+                <div class="rsvp-feedback" id="rsvp-yes-panel" hidden>
+                  <p class="rsvp-note">Hẹn gặp bạn sáng 29 Tết! Bấm vào đây để vào nhóm lớp chốt địa điểm nhé:</p>
+                  <!-- Thay đường dẫn href bằng link nhóm Zalo / Messenger của lớp bạn -->
+                  <a class="rsvp-group-link" id="group-join-link" href="https://zalo.me/g/thay-link-nhom-lop-cua-ban" target="_blank" rel="noopener noreferrer">
+                    Tham gia nhóm họp lớp ↗
+                  </a>
+                </div>
+
+                <div class="rsvp-feedback" id="rsvp-no-panel" hidden>
+                  <p class="rsvp-note" style="margin-bottom:0">Tiếc quá, hẹn bạn dịp gần nhất lớp mình ngồi lại nhé!</p>
+                </div>
+              </div>
+
               <div class="invite-signoff">
                 Thân mời,
                 <strong>Trần Đức Duy</strong>
@@ -1293,8 +1420,8 @@
                 </g>
                 <g transform="translate(115,122) scale(0.78)">
                   <circle cx="0" cy="-10" r="8" fill="#ffe680" /><circle cx="9.5" cy="-3" r="8" fill="#ffd13b" />
-                  <circle cx="6" cy="8.5" r="8" fill="#ffe680" /><circle cx="-6" cy="8.5" r="8" fill="#ffe680" />
-                  <circle cx="-9.5" cy="-3" r="8" fill="#ffd13b" /><circle cx="0" cy="0" r="4" fill="#b83b08" />
+                  <circle cx="6" cy="8.5" r="8" fill="#ffe680" /><circle cx="-6" cy="8.5" r="8" fill="#ffd13b" />
+                  <circle cx="-9.5" cy="-3" r="8" fill="#ffe680" /><circle cx="0" cy="0" r="4" fill="#b83b08" />
                 </g>
                 <circle cx="48" cy="138" r="4.5" fill="#ffd13b" />
               </svg>
@@ -1342,7 +1469,7 @@
       <figure><div class="photo"><img src="images/anh4.jpg" alt="Tập thể lớp chụp ảnh lưu niệm"></div><figcaption>Vị trí ảnh kỷ niệm</figcaption></figure>
     </section>
 
-    <!-- ==================== LỜI CHÚC KẾT THIỆP (GIỮ NGUYÊN BẢN GỐC) ==================== -->
+    <!-- ==================== LỜI CHÚC KẾT THIỆP ==================== -->
     <section class="closing">
       <h2>Hẹn một tấm hình<br>mới, đủ mặt hơn.</h2>
       <p>Chúc cả lớp một năm mới bình an, nhiều niềm vui. Mong được gặp lại mọi người sáng cuối năm này.</p>
@@ -1418,6 +1545,27 @@
         music.textContent = 'Bật nhạc';
         music.setAttribute('aria-pressed', 'false');
       }
+    });
+
+    /* Xác nhận tham dự & mở link nhóm */
+    const btnAttendYes = document.querySelector('#btn-attend-yes');
+    const btnAttendNo = document.querySelector('#btn-attend-no');
+    const rsvpYesPanel = document.querySelector('#rsvp-yes-panel');
+    const rsvpNoPanel = document.querySelector('#rsvp-no-panel');
+
+    btnAttendYes.addEventListener('click', () => {
+      btnAttendYes.classList.add('is-selected');
+      btnAttendNo.classList.remove('is-selected');
+      rsvpYesPanel.hidden = false;
+      rsvpNoPanel.hidden = true;
+      celebrateBlossoms();
+    });
+
+    btnAttendNo.addEventListener('click', () => {
+      btnAttendNo.classList.add('is-selected');
+      btnAttendYes.classList.remove('is-selected');
+      rsvpNoPanel.hidden = false;
+      rsvpYesPanel.hidden = true;
     });
 
     /* Vuốt ngang / kéo / chạm để lật mở thiệp 3D */
