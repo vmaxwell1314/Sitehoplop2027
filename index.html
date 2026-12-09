@@ -508,24 +508,12 @@
       justify-content: space-between;
     }
 
-    .paper-inside::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      left: 0;
-      width: 11px;
-      background: #962220;
-      z-index: 2;
-      pointer-events: none;
-    }
-
     .paper-inside::after {
       content: "";
       position: absolute;
       top: 12px;
       bottom: 12px;
-      left: 22px;
+      left: 12px;
       right: 12px;
       border: 1px solid #c5a15e;
       pointer-events: none;
@@ -1459,6 +1447,7 @@
 
       <figure><div class="photo"><img src="images/anh3.jpg" alt="Tập thể lớp chụp ảnh lưu niệm"></div><figcaption>Lần họp lớp năm ngoái nè mấy bạn iu</figcaption></figure>
       <figure><div class="photo"><img src="images/anhthay.jpg" alt="Tập thể lớp chụp ảnh lưu niệm"></div><figcaption>Check-in cùng Teacher Trí</figcaption></figure>
+      <figure><div class="photo"><img src="images/anhco.jpg" alt="Tập thể lớp chụp ảnh lưu niệm"></div><figcaption>CHECK-IN với Teacher Yến</figcaption></figure>
       <div class="pair">
         <figure><div class="photo"><img src="images/anhlop.jpg" alt="Tập thể lớp chụp ảnh lưu niệm"></div><figcaption>Đông dui quá nhờ</figcaption></figure>
         <figure><div class="photo"><img src="images/anh1.jpg" alt="Tập thể lớp chụp ảnh lưu niệm"></div><figcaption>Những chàng trai năm ấy</figcaption></figure>
@@ -1605,11 +1594,11 @@
       <p class="fine" style="color:inherit">Thân mời cả lớp,</p>
       <div class="signature">Trần Đức Duy</div>
     </section>
-
+    <figure><div class="photo"><img src="images/anhhoangem.jpg" alt="Tập thể lớp chụp ảnh lưu niệm"></div><figcaption>Bần tăng cảm ơn các con đã quan tâm, các con nhớ đi họp lớp nhé - MÔ PHẬT</figcaption></figure>
     <footer class="footer">10C2 · 11C2 — Trường THCS và THPT Phú Tân</footer>
 
     <!-- Thay đường dẫn src khi muốn đổi bài nhạc. -->
-    <audio id="background-music" loop preload="none">
+    <audio id="background-music" loop preload="metadata">
       <source src="audio/nhac-tet.m4a" type="audio/mp4">
     </audio>
   </main>
@@ -1639,35 +1628,83 @@
     const audio = document.querySelector('#background-music');
     audio.volume = 0.35;
 
-    let busy = false;
+    /* ===== Điều khiển nhạc nền =====
+       wantsMusic  : người dùng MUỐN bật nhạc (ý định), khác với việc nhạc đang phát.
+       playToken   : mã thứ tự của mỗi yêu cầu phát; kết quả của lần bấm cũ bị bỏ qua.
+       resumeAfterReturn : nhạc có đang bật trước khi rời trang hay không. */
+    let wantsMusic = false;
+    let playToken = 0;
+    let resumeAfterReturn = false;
+    let internalPause = false;
+
+    function setMusicUI(label, pressed) {
+      music.textContent = label;
+      music.setAttribute('aria-pressed', String(pressed));
+    }
+
+    function requestPlay() {
+      wantsMusic = true;
+      const token = ++playToken;
+      if (audio.paused) setMusicUI('Đang tải · Chạm để tắt', true);
+
+      let result;
+      try {
+        result = audio.play();
+      } catch (err) {
+        result = Promise.reject(err);
+      }
+      if (result && typeof result.catch === 'function') {
+        result.catch((err) => {
+          if (token !== playToken || !wantsMusic) return;   // đã bị hủy hoặc có lần bấm mới hơn
+          if (err && err.name === 'AbortError') return;     // bị ngắt bởi pause()/đổi nguồn
+          wantsMusic = false;
+          if (err && err.name === 'NotAllowedError') {
+            setMusicUI('Chạm để bật nhạc', false);          // trình duyệt chặn tự phát
+          } else {
+            setMusicUI('Không tải được nhạc · Thử lại', false);
+          }
+        });
+      }
+    }
+
+    function stopMusic() {
+      wantsMusic = false;
+      playToken++;            // hủy mọi yêu cầu phát đang chờ
+      audio.pause();
+      setMusicUI('Bật nhạc', false);
+    }
+
+    function toggleMusic() {
+      if (wantsMusic) stopMusic();
+      else requestPlay();
+    }
+
+    /* Cập nhật nút theo sự kiện thực tế của thẻ audio */
+    audio.addEventListener('playing', () => {
+      if (wantsMusic) setMusicUI('Tắt nhạc', true);
+    });
+    audio.addEventListener('waiting', () => {
+      if (wantsMusic) setMusicUI('Đang tải · Chạm để tắt', true);
+    });
+    audio.addEventListener('pause', () => {
+      if (!internalPause && !document.hidden) wantsMusic = false; // hệ thống/tai nghe tạm dừng
+      if (!wantsMusic || internalPause) setMusicUI('Bật nhạc', false);
+    });
+    function onAudioError() {
+      wantsMusic = false;
+      playToken++;
+      setMusicUI('Không tải được nhạc · Thử lại', false);
+    }
+    audio.addEventListener('error', onAudioError);
+    // Khi dùng <source>, lỗi tải được phát ra trên thẻ <source>, không phải <audio>
+    audio.querySelectorAll('source').forEach((src) => src.addEventListener('error', onAudioError));
 
     cover.hidden = false;
     main.hidden = true;
 
-    async function toggleMusic() {
-      if (busy) return;
-      busy = true;
-
-      try {
-        if (audio.paused) {
-          await audio.play();
-        } else {
-          audio.pause();
-        }
-
-        music.textContent = audio.paused ? 'Bật nhạc' : 'Tắt nhạc';
-        music.setAttribute('aria-pressed', String(!audio.paused));
-      } catch {
-        music.textContent = 'Thử bật nhạc';
-        music.setAttribute('aria-pressed', 'false');
-      } finally {
-        busy = false;
-      }
-    }
-
     document.querySelector('#open').addEventListener('click', () => {
       music.hidden = false;
-      toggleMusic();
+      requestPlay();   // gọi ngay trong sự kiện chạm, trước các đoạn chờ hiệu ứng
       document.querySelector('#open').disabled = true;
       cover.classList.add('is-opening');
       const delay = reducedMotion.matches ? 0 : 580;
@@ -1686,9 +1723,18 @@
 
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
-        audio.pause();
-        music.textContent = 'Bật nhạc';
-        music.setAttribute('aria-pressed', 'false');
+        // Nhớ trạng thái trước khi rời trang; chỉ tạm dừng, không đổi ý định của người dùng
+        resumeAfterReturn = wantsMusic;
+        if (wantsMusic) {
+          internalPause = true;
+          playToken++;
+          audio.pause();
+          internalPause = false;
+          setMusicUI('Bật nhạc', false);
+        }
+      } else if (resumeAfterReturn) {
+        resumeAfterReturn = false;
+        if (wantsMusic) requestPlay();   // nếu bị chặn, nút sẽ hiện "Chạm để bật nhạc"
       }
     });
 
